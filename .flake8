@@ -1,0 +1,31 @@
+# flake8 does not read pyproject.toml - it only looks at setup.cfg, tox.ini and
+# this file. Putting these settings in pyproject.toml means they are silently
+# ignored and flake8 falls back to its 79-column default, which is exactly how
+# a lint step passes locally (where the flags were on the command line) and
+# fails in CI.
+#
+# This file is therefore the single source of truth. Run `make lint`, which
+# invokes flake8 with no arguments so it picks this up - the same way CI does.
+
+[flake8]
+max-line-length = 95
+
+# E203  whitespace before ':' - disagrees with black-style slice formatting
+# W503  line break before a binary operator - the modern convention prefers it
+extend-ignore = E203, W503
+
+exclude =
+    .git,
+    __pycache__,
+    .pytest_cache,
+    build,
+    dist,
+    .venv,
+    venv,
+    results,
+    calibration,
+    print
+
+# The ROS 2 package is linted by ament in its own workspace, not here.
+per-file-ignores =
+    motion_oracle/report/plots.py: E402

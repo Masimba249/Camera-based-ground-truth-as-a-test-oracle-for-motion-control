@@ -1,0 +1,34 @@
+# ROS 2 parameter overlay for the oracle node.
+#
+#   ros2 run motion_oracle_ros oracle_node --ros-args --params-file oracle.yaml
+
+/motion_oracle:
+  ros__parameters:
+    image_topic: /overhead/image_raw
+    # Path to the motion_oracle config. Leave empty for the packaged defaults.
+    config: ""
+    # Path to the ground-plane calibration produced by
+    #   python -m motion_oracle calibrate-ground-plane ...
+    # Without this the node falls back to nominal mounting geometry, which on
+    # real hardware is wrong by centimetres.
+    ground_plane: ""
+    frame_id: floor
+    child_frame_id: base_link
+    # Publishing TF makes the oracle visible in rviz. It does NOT make it safe
+    # to localise against - a controller that consumes the oracle is no longer
+    # being independently measured by it.
+    publish_tf: false
+    use_header_stamp: true
+
+/motion_oracle_acceptance:
+  ros__parameters:
+    image_topic: /overhead/image_raw
+    cmd_topic: /cmd_vel
+    odom_topic: /odom
+    config: ""
+    ground_plane: ""
+    build_id: hardware
+    maneuvers: ["default"]
+    runs: 20
+    sequential: true
+    results_dir: results

@@ -1,0 +1,11 @@
+-r requirements.txt
+
+# Raspberry Pi camera. Install with apt on Raspberry Pi OS instead:
+#   sudo apt install python3-picamera2
+# picamera2
+
+# Serial backend, for a microcontroller robot with no ROS on board.
+pyserial>=3.5
+
+# The ROS 2 backend needs rclpy, geometry_msgs and nav_msgs, which come from a
+# ROS 2 installation rather than from pip. Source your workspace first.

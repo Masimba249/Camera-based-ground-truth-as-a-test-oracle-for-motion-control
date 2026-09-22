@@ -1,0 +1,15 @@
+# Deliberate regression: the fitted wheels are 3 % larger than the firmware
+# believes. This is the motivating example from the research question.
+#
+# The robot commands omega = v / r_nominal and integrates distance =
+# counts * r_nominal, so its odometry stays perfectly self-consistent. Told to
+# drive 1 m it stops the instant odometry says 100 cm, having actually
+# travelled 103 cm, and every signal available to the robot agrees it did the
+# right thing. No self-check can find this. The camera finds it in four runs.
+#
+#   python -m motion_oracle gate -c regression_wheel_radius.yaml --runs 20
+
+build_id: rc-wheel-radius-3pct
+
+fault:
+  wheel_radius_scale: 1.03

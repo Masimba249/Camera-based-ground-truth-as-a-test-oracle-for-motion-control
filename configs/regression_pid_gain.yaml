@@ -1,0 +1,14 @@
+# Deliberate regression: the wheel velocity loop's integral gain is detuned to
+# 30 % of its tuned value.
+#
+# Nothing about the kinematics changes, so the odometry-versus-oracle gates stay
+# clean. What changes is the dynamics: the loop no longer settles quickly, and
+# the robot coasts several centimetres past every stop. Caught by
+# stopping_distance_cm, which is why that maneuver is in the suite.
+#
+#   python -m motion_oracle gate -c regression_pid_gain.yaml --runs 20
+
+build_id: rc-pid-ki-0.3
+
+fault:
+  ki_scale: 0.3

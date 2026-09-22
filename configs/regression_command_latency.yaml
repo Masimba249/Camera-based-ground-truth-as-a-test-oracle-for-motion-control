@@ -1,0 +1,13 @@
+# Deliberate regression: 60 ms of added latency on every velocity command,
+# the signature of a scheduling or transport change.
+#
+# Included because it is the regression that a purely kinematic test suite
+# would miss entirely: the wheels are perfect, the odometry is perfect, and the
+# robot still overshoots every stop.
+#
+#   python -m motion_oracle gate -c regression_command_latency.yaml --runs 20
+
+build_id: rc-latency-60ms
+
+fault:
+  command_latency_s: 0.060

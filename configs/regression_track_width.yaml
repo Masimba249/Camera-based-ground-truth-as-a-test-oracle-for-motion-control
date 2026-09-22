@@ -1,0 +1,13 @@
+# Deliberate regression: the real wheel separation is 3 % wider than the
+# firmware's value.
+#
+# Every commanded rotation is scaled. Straight-line tests are almost blind to
+# it - this is why the suite includes rotate_360 and square_80, and why a
+# single maneuver is not a test suite.
+#
+#   python -m motion_oracle gate -c regression_track_width.yaml --runs 20
+
+build_id: rc-track-width-3pct
+
+fault:
+  track_width_scale: 1.03

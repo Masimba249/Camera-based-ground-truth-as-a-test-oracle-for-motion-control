@@ -1,0 +1,276 @@
+# Baseline rig configuration: a small differential-drive robot under a
+# ceiling-mounted Raspberry Pi camera.
+#
+# Every other config in this directory is a thin overlay on this file
+# (see configs/README.md). Values here describe the GOLDEN build: the
+# drivetrain the firmware believes in is the drivetrain that is actually
+# fitted, so odometry and camera agree to within sensor noise.
+
+build_id: golden
+
+robot:
+  # Physical plant - the truth about the hardware.
+  wheel_radius_m: 0.0325          # 65 mm wheels
+  track_width_m: 0.160
+  max_wheel_speed_rad_s: 20.0
+  motor_time_constant_s: 0.075
+  control_rate_hz: 100.0
+  sim_rate_hz: 400.0
+  pid:
+    # Tuned for a well-damped wheel velocity loop: with the 75 ms motor lag
+    # these gains put the closed loop at wn = 25 rad/s, zeta = 0.91, so the
+    # envelope decays in ~44 ms. A GOLDEN build is a correctly tuned one; the
+    # PID regression in configs/regression_pid_gain.yaml detunes it.
+    kp: 2.4
+    ki: 47.0
+    kd: 0.0
+    i_limit: 12.0
+  # Run-to-run variability. Without this a simulated test suite would be
+  # noise-free and the whole statistical question would be vacuous.
+  wheel_slip_std: 0.004
+  heading_disturbance_std: 0.0015
+  static_friction_cm_s: 0.35
+
+odometry:
+  # What the firmware assumes. Identical to the plant in the golden build.
+  rate_hz: 50.0
+  nominal_wheel_radius_m: 0.0325
+  nominal_track_width_m: 0.160
+  encoder_counts_per_rev: 1440
+  encoder_noise_counts: 0.6
+  publish_latency_s: 0.005
+
+camera:
+  # Raspberry Pi Camera Module 3, 1536x864, ceiling mounted looking down.
+  # Replace fx/fy/cx/cy/dist with the output of:
+  #   python -m motion_oracle calibrate-intrinsics --images calib/*.jpg
+  width: 1536
+  height: 864
+  fx: 1180.0
+  fy: 1180.0
+  cx: 768.0
+  cy: 432.0
+  dist: [-0.062, 0.021, 0.0, 0.0, 0.0]
+  rate_hz: 30.0
+  height_cm: 245.0
+  tilt_x_deg: 1.2                 # no ceiling mount is ever truly level
+  tilt_y_deg: -0.8
+  yaw_deg: 0.0
+  origin_x_cm: 0.0
+  origin_y_cm: 0.0
+  latency_s: 0.035
+  timestamp_jitter_s: 0.002
+  pixel_noise_std: 0.12
+  motion_blur: true
+  dropout_rate: 0.01
+
+marker:
+  dictionary: DICT_4X4_50
+  marker_id: 7
+  size_cm: 10.0
+  height_cm: 12.0                 # marker plane above the floor - matters, see docs
+  yaw_offset_deg: 0.0
+  offset_x_cm: 0.0
+  offset_y_cm: 0.0
+
+oracle:
+  mode: homography                # homography (plane-constrained) | pnp (free 6-DoF)
+  corner_refine: true
+  compensate_latency: true
+  max_reprojection_px: 2.5
+  smoothing_window: 1
+  require_marker_id: true
+
+stereo:
+  enabled: false
+  baseline_cm: 6.0
+  fx: 700.0
+  fy: 700.0
+  cx: 320.0
+  cy: 240.0
+  width: 640
+  height: 480
+  rate_hz: 15.0
+  max_features: 400
+  ransac_reproj_px: 2.0
+  min_inliers: 12
+  feature_noise_px: 0.35
+
+fault:
+  # The golden build has no injected regression. configs/regression_*.yaml
+  # flip exactly one of these.
+  wheel_radius_scale: 1.0
+  wheel_radius_imbalance: 0.0
+  track_width_scale: 1.0
+  kp_scale: 1.0
+  ki_scale: 1.0
+  command_latency_s: 0.0
+  systematic_yaw_bias_rad_s: 0.0
+  extra_slip: 0.0
+
+acceptance:
+  # -------------------------------------------------------------------------
+  # These limits were not guessed. They come from characterising the golden
+  # build over 10 runs of each maneuver and then setting each bound above the
+  # golden mean by at least three run-to-run standard deviations, and below the
+  # smallest injected regression by a clear margin. docs/characterisation.md
+  # has the full table; `python -m motion_oracle experiment sensitivity`
+  # reproduces the numbers.
+  # -------------------------------------------------------------------------
+  alpha: 0.05                     # P(reject a good build), family-wise
+  beta: 0.10                      # P(accept a bad build)
+  confidence: 0.95
+  n_min: 4                        # never decide on fewer than this many runs
+  n_max: 30                       # hard cap, so a gate cannot run forever
+  bootstrap_resamples: 5000
+  truncation_rule: likelihood     # likelihood | conservative
+
+  # Fallback limits, used for any maneuver not named under `gates`.
+  limits:
+    ate_rmse_cm:
+      limit: 5.0
+      indifference: 1.8
+      direction: upper
+      unit: cm
+      description: RMS absolute trajectory error against the camera oracle
+    final_position_error_cm:
+      limit: 4.0
+      indifference: 1.5
+      direction: upper
+      unit: cm
+      description: Distance between the commanded and measured end point
+    odom_vs_camera_ate_cm:
+      limit: 2.0
+      indifference: 0.8
+      direction: upper
+      unit: cm
+      description: Disagreement between the robot's odometry and the oracle
+    odometry_distance_error_abs_pct:
+      limit: 1.5
+      indifference: 0.6
+      direction: upper
+      unit: '%'
+      description: Odometry-reported distance vs camera-measured distance
+
+  # Per-maneuver gates. Each maneuver is gated on the metrics it is actually
+  # good at exposing - see docs/traceability.md for which fault each one
+  # catches. A golden 80 cm square closes to about 7 cm and a golden 1 m line
+  # to about 1 cm, so a single shared limit would be blind to one or the other.
+  gates:
+    straight_1m:
+      odometry_distance_error_abs_pct:
+        limit: 1.5
+        indifference: 0.6
+        unit: '%'
+        description: Wheel-radius calibration - odometry vs oracle distance
+      odom_vs_camera_ate_cm:
+        limit: 1.2
+        indifference: 0.5
+        unit: cm
+        description: Does the robot know where it is?
+      final_position_error_cm:
+        limit: 2.5
+        indifference: 0.9
+        unit: cm
+        description: Stopped within tolerance of the 1 m mark
+      heading_drift_deg_per_m:
+        limit: 3.0
+        indifference: 1.2
+        unit: deg/m
+        description: Straightness - exposes left/right wheel mismatch
+      stopping_distance_cm:
+        limit: 1.5
+        indifference: 0.6
+        unit: cm
+        description: Overshoot after the stop command
+
+    rotate_360:
+      odometry_rotation_error_abs_pct:
+        limit: 1.5
+        indifference: 0.6
+        unit: '%'
+        description: Track-width calibration - odometry vs oracle rotation
+      final_heading_error_deg:
+        limit: 5.0
+        indifference: 1.8
+        unit: deg
+        description: Ended up pointing where it was told to
+      position_drift_cm:
+        limit: 2.0
+        indifference: 0.8
+        unit: cm
+        description: Stayed on the spot while rotating
+
+    square_80:
+      loop_closure_error_cm:
+        limit: 13.0
+        indifference: 4.0
+        unit: cm
+        description: Returned to the starting corner
+      odom_vs_camera_ate_cm:
+        limit: 2.2
+        indifference: 0.8
+        unit: cm
+        description: Does the robot know where it is, over a closed path?
+      odometry_rotation_error_abs_pct:
+        limit: 1.5
+        indifference: 0.6
+        unit: '%'
+        description: Rotational calibration over four 90 deg turns
+      heading_drift_deg_per_m:
+        limit: 4.0
+        indifference: 1.2
+        unit: deg/m
+        description: Heading error accumulated around the square
+
+    figure_eight:
+      odom_vs_camera_ate_cm:
+        limit: 1.5
+        indifference: 0.6
+        unit: cm
+        description: The most sensitive single gate - catches radius, wheel
+          imbalance and track width together
+      odometry_distance_error_abs_pct:
+        limit: 1.0
+        indifference: 0.4
+        unit: '%'
+        description: Wheel-radius calibration over a 3.8 m curved path
+      loop_closure_error_cm:
+        limit: 5.5
+        indifference: 1.8
+        unit: cm
+        description: Returned to the crossing point
+      heading_drift_deg_per_m:
+        limit: 2.0
+        indifference: 0.8
+        unit: deg/m
+        description: Curvature reversal cancels yaw bias but accumulates
+          wheel imbalance
+
+    stop_distance:
+      stopping_distance_cm:
+        limit: 1.8
+        indifference: 0.7
+        unit: cm
+        description: Overshoot after an immediate stop from 40 cm/s - the
+          gate that catches a detuned velocity loop
+      final_position_error_cm:
+        limit: 3.0
+        indifference: 1.0
+        unit: cm
+        description: Stopped within tolerance of the target
+      odometry_distance_error_abs_pct:
+        limit: 2.0
+        indifference: 0.8
+        unit: '%'
+        description: Wheel-radius calibration at cruise speed
+
+runner:
+  results_dir: results
+  settle_time_s: 0.7
+  post_run_hold_s: 1.5
+  max_run_duration_s: 90.0
+  return_to_start: true
+  abort_on_marker_loss_s: 1.0
+  placement_tolerance_cm: 10.0
+  seed: null

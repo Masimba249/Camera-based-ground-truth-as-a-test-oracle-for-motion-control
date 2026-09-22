@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "motion-oracle"
+version = "1.0.0"
+description = "Camera-based ground truth as a test oracle for motion control"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Masimba Collins", email = "Masimba249@gmail.com" }]
+keywords = ["robotics", "test-oracle", "hardware-in-the-loop", "computer-vision",
+            "sprt", "sequential-analysis", "motion-control", "aruco", "ros2"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "numpy>=1.22",
+    "scipy>=1.8",
+    "opencv-python>=4.8",
+    "matplotlib>=3.5",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "flake8>=6.0"]
+serial = ["pyserial>=3.5"]
+
+[project.scripts]
+motion-oracle = "motion_oracle.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Masimba249/Camera-based-ground-truth-as-a-test-oracle-for-motion-control"
+
+[tool.setuptools.packages.find]
+include = ["motion_oracle*"]
+
+[tool.setuptools.package-data]
+motion_oracle = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "slow: tests that render frames and run maneuvers (deselect with '-m \"not slow\"')",
+]
+filterwarnings = [
+    "error::DeprecationWarning:motion_oracle.*",
+]
+
+# flake8 settings deliberately live in .flake8, not here: flake8 does not read
+# pyproject.toml, and a [tool.flake8] section in this file is silently ignored.

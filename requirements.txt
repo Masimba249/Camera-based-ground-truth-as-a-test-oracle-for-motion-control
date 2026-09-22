@@ -1,0 +1,7 @@
+# Core runtime. Everything the oracle, metrics, statistics and reports need.
+numpy>=1.22
+scipy>=1.8
+opencv-python>=4.8            # CharucoDetector and the ArucoDetector class API;
+                              # OpenCV 5 also works - the code handles both
+matplotlib>=3.5
+PyYAML>=6.0

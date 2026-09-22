@@ -1,0 +1,12 @@
+# Deliberate regression: the left wheel is 2 % larger than the right.
+#
+# A nominally straight line curves, and a rotation in place drifts off its
+# spot. The robot's odometry believes the wheels are identical, so it reports a
+# straight line while the camera watches it arc away.
+#
+#   python -m motion_oracle gate -c regression_wheel_imbalance.yaml --runs 20
+
+build_id: rc-wheel-imbalance-2pct
+
+fault:
+  wheel_radius_imbalance: 0.02
