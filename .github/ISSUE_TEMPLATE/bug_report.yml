@@ -1,0 +1,64 @@
+name: Bug report
+description: Something produces a wrong result, crashes, or behaves differently from the docs.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A bug we can reproduce is usually fixed quickly, so the command, config and seed matter most.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Vision / oracle (detection, calibration, ground plane)
+        - Simulator (plant, synthetic camera)
+        - Metrics (alignment, ATE, distance, stopping)
+        - Statistics / acceptance gate (SPRT, intervals, verdicts)
+        - Robot backend (ROS 2, serial)
+        - Reports (HTML, JUnit, plots)
+        - CLI / config
+        - Docs
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The exact command, including `-c` config and `--seed`. Attach or paste any config you changed.
+      placeholder: python -m motion_oracle gate -c regression_wheel_radius.yaml --runs 12 --sequential --seed 20260921
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Console output or traceback. For a wrong verdict, attach report.html or junit.xml from results/.
+      render: text
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Backend
+      options:
+        - sim
+        - ros2
+        - serial
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, and `python -c "import cv2; print(cv2.__version__)"`
+      placeholder: Ubuntu 22.04, Python 3.11, OpenCV 4.10.0
+    validations:
+      required: true

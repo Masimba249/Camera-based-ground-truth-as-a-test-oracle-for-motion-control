@@ -305,6 +305,9 @@ CI runs the full suite on Python 3.9/3.11/3.12 and then runs the acceptance gate
 itself: the golden build must be accepted and every injected regression must be
 rejected. That is the test that the test suite works.
 
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and
+conventions, and look for issues labelled `good first issue`.
+
 ---
 
 ## Licence
