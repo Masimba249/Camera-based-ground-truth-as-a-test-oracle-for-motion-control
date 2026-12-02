@@ -63,20 +63,11 @@ class AcceptanceNode(Node):
         self.get_logger().info(f"subscribed to {topic}")
 
     def _on_image(self, msg) -> None:
-        import numpy as np
-        if self._bridge is not None:
-            try:
-                frame = self._bridge.imgmsg_to_cv2(msg, desired_encoding="mono8")
-            except Exception as exc:
-                self.get_logger().warning(f"cv_bridge failed: {exc}")
-                return
-        else:
-            buf = np.frombuffer(msg.data, dtype=np.uint8)
-            if msg.encoding != "mono8":
-                self.get_logger().warning(
-                    f"install cv_bridge to handle {msg.encoding!r} images")
-                return
-            frame = buf.reshape(msg.height, msg.width)
+        from .image_decode import to_gray
+        frame, error = to_gray(msg, self._bridge)
+        if error is not None:
+            self.get_logger().warning(error, throttle_duration_sec=5.0)
+            return
         stamp = msg.header.stamp
         t = float(stamp.sec) + float(stamp.nanosec) * 1e-9
         self._latest_stamp = t if t > 0 else self.get_clock().now().nanoseconds * 1e-9

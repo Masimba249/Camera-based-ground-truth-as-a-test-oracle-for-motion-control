@@ -30,6 +30,8 @@ from rclpy.qos import QoSDurabilityPolicy, QoSHistoryPolicy, QoSProfile, QoSReli
 from sensor_msgs.msg import Image
 from std_msgs.msg import Float32
 
+from .image_decode import to_gray
+
 CM_PER_M = 100.0
 
 
@@ -93,8 +95,8 @@ class OracleNode(Node):
         except ImportError:
             self.bridge = None
             self.get_logger().warning(
-                "cv_bridge is unavailable; falling back to a manual image "
-                "decoder that handles mono8, bgr8 and rgb8 only.")
+                "cv_bridge is unavailable; only mono8, bgr8, rgb8, bgra8 "
+                "and rgba8 images can be decoded.")
 
         qos = QoSProfile(
             history=QoSHistoryPolicy.KEEP_LAST, depth=1,
@@ -169,22 +171,10 @@ class OracleNode(Node):
             self.tf_broadcaster.sendTransform(tf)
 
     def _to_gray(self, msg: Image) -> Optional[np.ndarray]:
-        if self.bridge is not None:
-            try:
-                return self.bridge.imgmsg_to_cv2(msg, desired_encoding="mono8")
-            except Exception as exc:
-                self.get_logger().warning(f"cv_bridge failed: {exc}")
-                return None
-        import cv2
-        buf = np.frombuffer(msg.data, dtype=np.uint8)
-        if msg.encoding == "mono8":
-            return buf.reshape(msg.height, msg.width)
-        if msg.encoding in ("bgr8", "rgb8"):
-            image = buf.reshape(msg.height, msg.width, 3)
-            code = cv2.COLOR_BGR2GRAY if msg.encoding == "bgr8" else cv2.COLOR_RGB2GRAY
-            return cv2.cvtColor(image, code)
-        self.get_logger().warning(f"unsupported image encoding {msg.encoding!r}")
-        return None
+        frame, error = to_gray(msg, self.bridge)
+        if error is not None:
+            self.get_logger().warning(error, throttle_duration_sec=5.0)
+        return frame
 
     def _report_health(self) -> None:
         """Say so when the marker cannot be seen, rather than going quiet."""
