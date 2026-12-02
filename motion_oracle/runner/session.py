@@ -294,8 +294,18 @@ class TestRunner:
             self.backend.spin(min(period, remaining))
             self._grab_one(samples)
             self._drain_odometry(odom)
+            self._drain_truth(truth)
         self._grab_one(samples)
         self._drain_odometry(odom)
+        self._drain_truth(truth)
+
+    def _drain_truth(self, truth: List[TimedPose]) -> None:
+        """Collect ground truth from a backend that has it (Gazebo does)."""
+        if not self.backend.provides_truth:
+            return
+        drain = getattr(self.backend, "drain_truth", None)
+        if callable(drain):
+            truth.extend(drain())
 
     def _grab_one(self, samples: List[OracleSample]) -> None:
         """Measure the latest frame, skipping one already seen.

@@ -14,6 +14,7 @@ from .simulated import SimulatedBackend
 
 _HARDWARE_HINT = {
     "ros2": "needs rclpy on the PYTHONPATH (source your ROS 2 workspace)",
+    "gazebo": "needs rclpy and the 'gz' command (Gazebo Harmonic + ros_gz)",
     "serial": "needs pyserial and a --port argument",
 }
 
@@ -26,6 +27,8 @@ def available_backends() -> Dict[str, bool]:
         out["ros2"] = True
     except Exception:
         out["ros2"] = False
+    import shutil
+    out["gazebo"] = out["ros2"] and shutil.which("gz") is not None
     try:
         import serial  # noqa: F401
         out["serial"] = True
@@ -49,6 +52,9 @@ def make_backend(name: str, config, **kwargs) -> RobotBackend:
         from .ros2 import Ros2Backend
         return Ros2Backend(config, **kwargs)
 
+    if key in ("gazebo", "gz"):
+        from .gazebo import GazeboBackend
+        return GazeboBackend(config, **kwargs)
     if key in ("serial", "uart"):
         from .serial_link import SerialBackend
         if "port" not in kwargs:

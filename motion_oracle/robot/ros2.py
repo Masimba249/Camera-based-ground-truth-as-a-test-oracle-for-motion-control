@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 import threading
+import time
 from typing import Dict, List, Optional, Tuple
 
 from ..types import Pose2D, TimedPose
@@ -37,13 +38,14 @@ class Ros2Backend(RobotBackend):
 
     def __init__(self, config, cmd_topic: str = "/cmd_vel", odom_topic: str = "/odom",
                  node_name: str = "motion_oracle_runner", connect_timeout_s: float = 10.0,
-                 qos_depth: int = 10):
+                 qos_depth: int = 10, use_sim_time: bool = False):
         self.cfg = config
         self.cmd_topic = cmd_topic
         self.odom_topic = odom_topic
         self.node_name = node_name
         self.connect_timeout_s = float(connect_timeout_s)
         self.qos_depth = int(qos_depth)
+        self.use_sim_time = bool(use_sim_time)
 
         self._rclpy = None
         self._node = None
@@ -77,7 +79,11 @@ class Ros2Backend(RobotBackend):
         self._rclpy = rclpy
         if not rclpy.ok():
             rclpy.init()
-        self._node = rclpy.create_node(self.node_name)
+        overrides = []
+        if self.use_sim_time:
+            from rclpy.parameter import Parameter
+            overrides.append(Parameter("use_sim_time", Parameter.Type.BOOL, True))
+        self._node = rclpy.create_node(self.node_name, parameter_overrides=overrides)
         self._pub = self._node.create_publisher(Twist, self.cmd_topic, self.qos_depth)
         self._sub = self._node.create_subscription(
             Odometry, self.odom_topic, self._on_odom, self.qos_depth)
@@ -87,9 +93,11 @@ class Ros2Backend(RobotBackend):
         self._thread = threading.Thread(target=self._executor.spin, daemon=True)
         self._thread.start()
 
-        deadline = self._node.get_clock().now().nanoseconds * 1e-9 + self.connect_timeout_s
+        # Wall time on purpose: under use_sim_time the ROS clock reads zero
+        # until /clock arrives, and a timeout measured on it would never fire.
+        deadline = time.monotonic() + self.connect_timeout_s
         while self._latest is None:
-            if self._node.get_clock().now().nanoseconds * 1e-9 > deadline:
+            if time.monotonic() > deadline:
                 raise BackendError(
                     f"no message on {self.odom_topic} within {self.connect_timeout_s:.0f} s; "
                     "is the robot running and the topic name right?")
@@ -117,7 +125,6 @@ class Ros2Backend(RobotBackend):
 
     def spin(self, duration_s: float) -> None:
         """Wait in real time; the executor thread services callbacks meanwhile."""
-        import time
         if duration_s > 0:
             time.sleep(float(duration_s))
 
@@ -193,6 +200,16 @@ class Ros2Backend(RobotBackend):
             self._rotation_rad = 0.0
             self._latest = None
             self._odom_log = []
+        # The runner asks for a snapshot straight after this call. Wait for
+        # the first message of the new epoch rather than letting that race the
+        # next odometry message (a 50 Hz topic leaves a 20 ms window).
+        deadline = time.monotonic() + 2.0
+        while time.monotonic() < deadline:
+            with self._lock:
+                if self._latest is not None:
+                    return
+            time.sleep(0.002)
+        raise BackendError(f"no odometry on {self.odom_topic} within 2 s of a reset")
 
     def drain_odometry(self) -> List[TimedPose]:
         with self._lock:
@@ -205,5 +222,5 @@ class Ros2Backend(RobotBackend):
     def describe(self) -> Dict[str, object]:
         info = super().describe()
         info.update({"cmd_topic": self.cmd_topic, "odom_topic": self.odom_topic,
-                     "node": self.node_name})
+                     "node": self.node_name, "use_sim_time": self.use_sim_time})
         return info

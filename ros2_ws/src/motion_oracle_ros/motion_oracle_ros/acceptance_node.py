@@ -16,8 +16,9 @@ both to call the same code.
 from __future__ import annotations
 
 import sys
+import threading
+import time
 from pathlib import Path
-from typing import List, Optional
 
 import rclpy
 from rclpy.node import Node
@@ -40,6 +41,10 @@ class AcceptanceNode(Node):
         self.declare_parameter("sequential", True)
         self.declare_parameter("results_dir", "results")
         self.declare_parameter("report_dir", "")
+        # "ros2" for hardware; "gazebo" adds sim time, teleport placement and
+        # ground truth (see motion_oracle.robot.gazebo).
+        self.declare_parameter("backend", "ros2")
+        self.declare_parameter("world_name", "oracle_arena")
 
         self._latest_frame = None
         self._latest_stamp = None
@@ -85,8 +90,8 @@ class AcceptanceNode(Node):
         from motion_oracle.cli import EXIT_ERROR, EXIT_FAIL, EXIT_INCONCLUSIVE, EXIT_OK
         from motion_oracle.config import Config
         from motion_oracle.maneuvers.library import resolve_suite
+        from motion_oracle.robot import make_backend
         from motion_oracle.robot.interface import BackendError
-        from motion_oracle.robot.ros2 import Ros2Backend
         from motion_oracle.runner import ResultStore, RunSession, TestRunner
         from motion_oracle.stats import evaluate_suite
         from motion_oracle.vision.ground_plane import GroundPlane
@@ -103,9 +108,12 @@ class AcceptanceNode(Node):
                 "on real hardware is almost certainly wrong")
 
         oracle = OverheadOracle(plane, config.marker, config.oracle, config.camera)
-        backend = Ros2Backend(config, cmd_topic=get("cmd_topic"),
-                              odom_topic=get("odom_topic"))
+        backend_name = str(get("backend")).strip().lower()
+        backend_kwargs = {"cmd_topic": get("cmd_topic"), "odom_topic": get("odom_topic")}
+        if backend_name in ("gazebo", "gz"):
+            backend_kwargs["world_name"] = get("world_name")
         try:
+            backend = make_backend(backend_name, config, **backend_kwargs)
             backend.connect()
         except BackendError as exc:
             self.get_logger().fatal(str(exc))
@@ -151,13 +159,20 @@ def main(argv=None) -> int:
     rclpy.init(args=argv)
     node = None
     code = 2
+    executor = None
     try:
         node = AcceptanceNode()
+        # The camera subscription has to keep being serviced while the suite
+        # runs in this thread, or the runner only ever sees the first frame.
+        from rclpy.executors import SingleThreadedExecutor
+        executor = SingleThreadedExecutor()
+        executor.add_node(node)
+        threading.Thread(target=executor.spin, daemon=True).start()
         # Let a few frames arrive before the robot is asked to move.
-        for _ in range(50):
-            rclpy.spin_once(node, timeout_sec=0.1)
+        for _ in range(100):
             if node._latest_frame is not None:
                 break
+            time.sleep(0.1)
         if node._latest_frame is None:
             node.get_logger().fatal(
                 "no camera frames arrived; check the image topic and that the "
@@ -167,6 +182,8 @@ def main(argv=None) -> int:
     except KeyboardInterrupt:
         node and node.get_logger().warning("interrupted")
     finally:
+        if executor is not None:
+            executor.shutdown()
         if node is not None:
             node.destroy_node()
         if rclpy.ok():

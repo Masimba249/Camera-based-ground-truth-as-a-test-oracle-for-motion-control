@@ -1,0 +1,130 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Floor grid (10 cm)
+      Enabled: true
+      Reference Frame: <Fixed Frame>
+      Cell Size: 0.1
+      Plane Cell Count: 40
+      Color: 160; 160; 164
+      Alpha: 0.35
+      Plane: XY
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Show Names: true
+      Show Axes: true
+      Show Arrows: false
+      Marker Scale: 0.3
+    - Class: rviz_default_plugins/Odometry
+      Name: Wheel odometry (red)
+      Enabled: true
+      Topic:
+        Value: /odom
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+      Keep: 400
+      Position Tolerance: 0.01
+      Angle Tolerance: 0.1
+      Shape:
+        Value: Arrow
+        Color: 230; 40; 30
+        Alpha: 1
+        Shaft Length: 0.06
+        Shaft Radius: 0.004
+        Head Length: 0.02
+        Head Radius: 0.01
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/Odometry
+      Name: Camera oracle (green)
+      Enabled: true
+      Topic:
+        Value: /motion_oracle/odom
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+      Keep: 400
+      Position Tolerance: 0.01
+      Angle Tolerance: 0.1
+      Shape:
+        Value: Arrow
+        Color: 40; 200; 60
+        Alpha: 1
+        Shaft Length: 0.06
+        Shaft Radius: 0.004
+        Head Length: 0.02
+        Head Radius: 0.01
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/Odometry
+      Name: Gazebo truth (blue)
+      Enabled: true
+      Topic:
+        Value: /ground_truth/odom
+        Depth: 5
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+      Keep: 400
+      Position Tolerance: 0.01
+      Angle Tolerance: 0.1
+      Shape:
+        Value: Arrow
+        Color: 40; 110; 240
+        Alpha: 0.8
+        Shaft Length: 0.06
+        Shaft Radius: 0.004
+        Head Length: 0.02
+        Head Radius: 0.01
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/Image
+      Name: Overhead camera
+      Enabled: true
+      Topic:
+        Value: /overhead/image_raw
+        Depth: 1
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+      Normalize Range: true
+  Enabled: true
+  Global Options:
+    Background Color: 40; 42; 48
+    Fixed Frame: floor
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/Measure
+      Line color: 128; 128; 0
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Target Frame: <Fixed Frame>
+      Scale: 220
+      X: 0
+      Y: 0
+      Angle: 0
+      Near Clip Distance: 0.01
+    Saved: ~
+Window Geometry:
+  Height: 900
+  Width: 1500
+  Displays:
+    collapsed: false
+  Views:
+    collapsed: true

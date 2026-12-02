@@ -17,4 +17,5 @@ Makefile text eol=lf
 *.jpeg binary
 *.pdf  binary
 *.npy  binary
+*.glb  binary
 UGV[[:space:]]Files/UGV_Rover_PT_ROS2_Kit_3D/UGV[[:space:]]Beast[[:space:]]PT[[:space:]]ROS2[[:space:]]Kit.step filter=lfs diff=lfs merge=lfs -text

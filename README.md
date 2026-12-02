@@ -199,6 +199,54 @@ code.
 
 ---
 
+## Gazebo + RViz rig: the Waveshare UGV Beast
+
+A real-time 3D stand-in for the bench: the **Waveshare UGV Beast PT** (tracked)
+under a simulated overhead camera in Gazebo Harmonic. The robot is built from
+the manufacturer's STEP model in `UGV Files/`: its track geometry for the
+physics, and the CAD model itself for the visual. It offers the same `/cmd_vel`
+and `/odom` as the real robot, so the suite that runs here is the one that runs
+on the bench. Needs ROS 2 Humble with `ros_gz` (`ros-humble-ros-gzharmonic`).
+
+```bash
+cd ros2_ws && colcon build --symlink-install && source install/setup.bash
+
+# Gazebo + RViz: camera image and three tracks - odometry (red),
+# camera oracle (green), Gazebo truth (blue)
+ros2 launch motion_oracle_ros gazebo.launch.py
+ros2 run teleop_twist_keyboard teleop_twist_keyboard     # drive it by hand
+
+# the acceptance suite against the simulated Beast
+ros2 launch motion_oracle_ros acceptance.launch.py backend:=gazebo \
+    config:=gazebo.yaml use_sim_time:=true build_id:=sim-golden
+
+# inject a regression the firmware does not know about: sprockets 3 % larger
+ros2 launch motion_oracle_ros gazebo.launch.py wheel_radius_scale:=1.03
+```
+
+* **The world is generated** from `motion_oracle/configs/gazebo.yaml` (camera
+  pose, field of view, resolution; marker id, size, height), so the oracle's
+  ground plane and the simulated camera are one description.
+* **Tracks**: 44.5 mm wide, 143.9 mm apart, 125 mm ground contact, all measured
+  from the CAD model. Gazebo's TrackedVehicle drives the belts on that *real*
+  geometry.
+* **Firmware**: `ugv_firmware_node` plays the Beast's ESP32. It splits `/cmd_vel`
+  into belt speeds and integrates `/odom` with the geometry it *believes*,
+  through a 75 ms motor lag. Faults change only the physical side:
+  `wheel_radius_scale` (sprocket) and `track_width_scale`.
+* **Skid-steer calibration**: tracks scrub sideways when turning, so the
+  firmware uses an *effective* track width (`odometry.nominal_track_width_m`,
+  0.1596 m), calibrated by spinning in place against ground truth. Calibrate
+  the real Beast the same way, with the camera oracle as the reference.
+* **Marker**: on a mast at 27 cm, 1.8 cm above the pan-tilt camera, centred over
+  the track contact. Mount the real one the same way, or change `marker:` in
+  the config to match.
+* The `gazebo` backend runs on simulation time, teleports the robot onto each
+  maneuver's start mark, and records Gazebo's true pose, so every run also gets
+  a camera-vs-truth track.
+
+---
+
 ## Repository layout
 
 ```
