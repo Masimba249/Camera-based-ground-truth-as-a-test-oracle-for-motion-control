@@ -215,7 +215,7 @@ motion_oracle/
   stats/               intervals, TOST, SPRT, power/ASN, the acceptance gate
   experiments/         the three evaluation studies
   report/              plots, self-contained HTML, JUnit XML
-configs/               default rig + five injected regressions + hardware overlay
+  configs/             default rig + five injected regressions + hardware overlay
 docs/                  design, accuracy, statistics, calibration, traceability
 tests/                 117 tests, all on the simulator, no hardware needed
 ros2_ws/               ROS 2 package
@@ -304,6 +304,24 @@ make help
 CI runs the full suite on Python 3.9/3.11/3.12 and then runs the acceptance gate
 itself: the golden build must be accepted and every injected regression must be
 rejected. That is the test that the test suite works.
+
+### Debian/Ubuntu package
+
+`debian/` builds `python3-motion-oracle` with dh-python/pybuild. It needs
+OpenCV >= 4.8, so Ubuntu 26.04 or Debian 13 and later.
+
+```bash
+git clone <this repo> motion-oracle-1.0.0  # dpkg wants <source>-<version>
+tar --exclude=motion-oracle-1.0.0/debian --exclude-vcs -czf motion-oracle_1.0.0.orig.tar.gz motion-oracle-1.0.0
+cd motion-oracle-1.0.0
+sudo mk-build-deps -ir debian/control
+dpkg-buildpackage -us -uc                 # also runs the test suite
+sudo autopkgtest ../python3-motion-oracle_*.deb ./ -- null
+```
+
+The autopkgtests in `debian/tests/` run the test suite against the *installed*
+package on every supported Python, then run the acceptance gate through
+`/usr/bin/motion-oracle`. CI does the same in the `debian-package` job.
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and
 conventions, and look for issues labelled `good first issue`.

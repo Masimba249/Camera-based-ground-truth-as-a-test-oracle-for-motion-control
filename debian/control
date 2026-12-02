@@ -1,0 +1,38 @@
+Source: motion-oracle
+Section: python
+Maintainer: Masimba Collins <Masimba249@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-sequence-python3,
+               pybuild-plugin-pyproject,
+               python3-all,
+               python3-setuptools,
+               python3-matplotlib <!nocheck>,
+               python3-numpy <!nocheck>,
+               python3-opencv (>= 4.8) <!nocheck>,
+               python3-pytest <!nocheck>,
+               python3-scipy <!nocheck>,
+               python3-yaml <!nocheck>,
+Standards-Version: 4.7.4
+Homepage: https://github.com/Masimba249/Camera-based-ground-truth-as-a-test-oracle-for-motion-control
+Vcs-Browser: https://github.com/Masimba249/Camera-based-ground-truth-as-a-test-oracle-for-motion-control
+Vcs-Git: https://github.com/Masimba249/Camera-based-ground-truth-as-a-test-oracle-for-motion-control.git
+
+Package: python3-motion-oracle
+Architecture: all
+Depends: python3-opencv (>= 4.8),
+         ${misc:Depends},
+         ${python3:Depends},
+Recommends: python3-serial,
+Description: camera-based ground truth as a test oracle for motion control
+ motion-oracle decides whether a robot build is acceptable by comparing what
+ the robot reports with what an overhead camera observes. ArUco markers give
+ an external trajectory; trajectory metrics (ATE, drift, stopping distance)
+ are judged by sequential statistical tests (SPRT, TOST) so a release gate
+ can accept a golden build and reject injected regressions with controlled
+ error rates.
+ .
+ The package includes a differential-drive simulator and a synthetic camera,
+ so the whole oracle-to-verdict pipeline runs without hardware. Robots can be
+ driven through the simulator, a serial link (python3-serial) or ROS 2.
+ .
+ This package installs the Python 3 module and the motion-oracle command.

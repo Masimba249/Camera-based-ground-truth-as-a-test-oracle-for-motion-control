@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+export PYBUILD_NAME = motion-oracle
+# The pytest settings (markers, --strict-markers, warning filters) live in
+# pyproject.toml; pybuild runs the tests from the build directory, so bring
+# them along and take them away again before anything is installed.
+export PYBUILD_BEFORE_TEST = cp {dir}/pyproject.toml {build_dir}/
+export PYBUILD_AFTER_TEST = rm -f {build_dir}/pyproject.toml
+
+%:
+	dh $@ --buildsystem=pybuild

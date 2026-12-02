@@ -1,0 +1,23 @@
+#!/bin/sh
+# Run the upstream test suite against the *installed* package. The tests are
+# copied out of the source tree first: tests/conftest.py puts its parent
+# directory on sys.path, and in the source tree that would import the
+# unpacked source instead of what the package installed.
+set -eu
+
+cp -r tests pyproject.toml "$AUTOPKGTEST_TMP"/
+cd "$AUTOPKGTEST_TMP"
+export MPLBACKEND=Agg
+
+for py in $(py3versions -s); do
+    echo "=== $py"
+    $py - <<'PY'
+import sys
+import motion_oracle
+path = motion_oracle.__file__
+print("motion_oracle", motion_oracle.__version__, "from", path)
+if not path.startswith("/usr/lib/python3/dist-packages/"):
+    sys.exit("not testing the installed package: " + path)
+PY
+    $py -m pytest tests -v -p no:cacheprovider
+done

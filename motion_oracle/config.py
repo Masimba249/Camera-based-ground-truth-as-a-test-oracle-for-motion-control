@@ -26,7 +26,9 @@ from typing import Any, Dict, List, Optional, Tuple, get_type_hints
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = PACKAGE_ROOT.parent
-CONFIG_DIR = PROJECT_ROOT / "configs"
+# Shipped inside the package so an installed copy (wheel or .deb) finds the
+# golden defaults and the named regression configs, not just a source checkout.
+CONFIG_DIR = PACKAGE_ROOT / "configs"
 DEFAULT_CONFIG = CONFIG_DIR / "default.yaml"
 
 M_TO_CM = 100.0

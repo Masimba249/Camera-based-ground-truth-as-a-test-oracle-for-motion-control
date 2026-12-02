@@ -2,7 +2,7 @@
 # ceiling-mounted Raspberry Pi camera.
 #
 # Every other config in this directory is a thin overlay on this file
-# (see configs/README.md). Values here describe the GOLDEN build: the
+# (see motion_oracle/configs/README.md). Values here describe the GOLDEN build: the
 # drivetrain the firmware believes in is the drivetrain that is actually
 # fitted, so odometry and camera agree to within sensor noise.
 
@@ -20,7 +20,7 @@ robot:
     # Tuned for a well-damped wheel velocity loop: with the 75 ms motor lag
     # these gains put the closed loop at wn = 25 rad/s, zeta = 0.91, so the
     # envelope decays in ~44 ms. A GOLDEN build is a correctly tuned one; the
-    # PID regression in configs/regression_pid_gain.yaml detunes it.
+    # PID regression in motion_oracle/configs/regression_pid_gain.yaml detunes it.
     kp: 2.4
     ki: 47.0
     kd: 0.0
@@ -97,7 +97,7 @@ stereo:
   feature_noise_px: 0.35
 
 fault:
-  # The golden build has no injected regression. configs/regression_*.yaml
+  # The golden build has no injected regression. motion_oracle/configs/regression_*.yaml
   # flip exactly one of these.
   wheel_radius_scale: 1.0
   wheel_radius_imbalance: 0.0

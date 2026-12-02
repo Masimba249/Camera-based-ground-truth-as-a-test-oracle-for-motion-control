@@ -42,7 +42,7 @@ Homepage = "https://github.com/Masimba249/Camera-based-ground-truth-as-a-test-or
 include = ["motion_oracle*"]
 
 [tool.setuptools.package-data]
-motion_oracle = ["py.typed"]
+motion_oracle = ["py.typed", "configs/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,6 +1,6 @@
 # Golden-build characterisation
 
-Where the numbers in `configs/default.yaml` come from. Limits were not guessed;
+Where the numbers in `motion_oracle/configs/default.yaml` come from. Limits were not guessed;
 they were derived from 10 runs of every maneuver on the golden build and on each
 injected regression.
 
@@ -131,4 +131,4 @@ than merely reported.
 These numbers describe the simulated rig. Real hardware will differ — floor
 friction, wheel compliance and motor tuning all move the golden distribution.
 Repeat steps 1–5 on your own robot before trusting any limit in
-`configs/default.yaml`; [calibration.md](calibration.md) step 6 walks through it.
+`motion_oracle/configs/default.yaml`; [calibration.md](calibration.md) step 6 walks through it.

@@ -1,0 +1,13 @@
+# The project's own test suite, run against the installed package for every
+# supported Python 3 version.
+Tests: unit-tests
+Depends: python3-all,
+         python3-motion-oracle,
+         python3-pytest,
+Restrictions: allow-stderr
+
+# The release gate from CI, driven through the installed /usr/bin/motion-oracle:
+# the golden build must be ACCEPTED and each injected regression REJECTED.
+Tests: acceptance-gate
+Depends: python3-motion-oracle,
+Restrictions: allow-stderr

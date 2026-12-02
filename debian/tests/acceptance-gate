@@ -1,0 +1,42 @@
+#!/bin/sh
+# The CI acceptance gate, run with the installed command and the configs the
+# package ships. Exit codes: 0 accepted, 1 rejected, 2 tooling error,
+# 3 inconclusive. The simulator is seeded, so the verdicts are reproducible.
+set -u
+
+cd "$AUTOPKGTEST_TMP"
+export MPLBACKEND=Agg
+SEED=20260921
+failed=0
+
+motion-oracle --version
+motion-oracle --help >/dev/null || { echo "motion-oracle --help failed"; exit 1; }
+
+motion-oracle gate \
+    --maneuvers straight_1m figure_eight stop_distance \
+    --runs 12 --sequential --seed "$SEED" --build-id autopkgtest \
+    --results-dir results --session golden -q
+code=$?
+if [ "$code" -ne 0 ]; then
+    echo "FAIL: golden build exited $code; expected 0 (accepted)"
+    failed=1
+else
+    echo "ok: golden build accepted"
+fi
+
+for cfg in regression_wheel_radius regression_wheel_imbalance \
+           regression_track_width regression_pid_gain; do
+    motion-oracle gate -c "$cfg.yaml" \
+        --maneuvers straight_1m figure_eight stop_distance rotate_360 \
+        --runs 12 --sequential --seed "$SEED" \
+        --results-dir results --session "$cfg" -q
+    code=$?
+    if [ "$code" -ne 1 ]; then
+        echo "FAIL: $cfg exited $code; expected 1 (rejected)"
+        failed=1
+    else
+        echo "ok: $cfg rejected"
+    fi
+done
+
+exit $failed

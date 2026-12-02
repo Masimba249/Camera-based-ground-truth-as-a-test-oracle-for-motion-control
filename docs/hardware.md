@@ -31,7 +31,7 @@ horizontal field of view `HFOV` at height `h`, the visible floor width is
 | Module 3 standard (66°) | 300 cm | 3.9 × 2.2 m | 0.25 | 39 px |
 | Module 3 wide (120°) | 245 cm | 8.5 × 4.8 m | 0.38 | 26 px |
 
-The defaults in `configs/default.yaml` assume the first row. Guidelines:
+The defaults in `motion_oracle/configs/default.yaml` assume the first row. Guidelines:
 
 * **Keep the marker above ~40 px.** Below that, corner localisation degrades and
   heading accuracy suffers first. If you need a bigger arena, use a bigger

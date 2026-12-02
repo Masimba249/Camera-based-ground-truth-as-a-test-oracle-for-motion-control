@@ -148,7 +148,7 @@ to step 3.
 
 ## Step 6 — Characterise the golden build
 
-Only now are the limits in `configs/default.yaml` meaningful — they were derived
+Only now are the limits in `motion_oracle/configs/default.yaml` meaningful — they were derived
 on the simulated rig and your hardware will differ. Run the golden build and set
 your own:
 

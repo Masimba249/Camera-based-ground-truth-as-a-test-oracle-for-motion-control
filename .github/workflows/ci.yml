@@ -125,3 +125,56 @@ jobs:
         with:
           name: junit-verdicts
           path: results/ci/**/report/junit.xml
+
+  debian-package:
+    # Build python3-motion-oracle and run its autopkgtests against the
+    # installed .deb, the way Ubuntu tests its own packages. Runs in a 26.04
+    # container: the code needs OpenCV >= 4.8 and 24.04 ships 4.6.
+    runs-on: ubuntu-latest
+    needs: test
+    container: ubuntu:26.04
+
+    steps:
+      - name: Install packaging tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            ca-certificates git devscripts equivs lintian autopkgtest python3-all
+
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Build the source and binary packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          version=$(dpkg-parsechangelog -l src/debian/changelog -S Version | sed 's/-[^-]*$//')
+          mv src "motion-oracle-$version"
+          tar --exclude="motion-oracle-$version/debian" --exclude-vcs \
+              -czf "motion-oracle_$version.orig.tar.gz" "motion-oracle-$version"
+          cd "motion-oracle-$version"
+          mk-build-deps -i -r -t "apt-get -y -qq --no-install-recommends" debian/control
+          dpkg-buildpackage -us -uc
+          echo "SRCDIR=motion-oracle-$version" >> "$GITHUB_ENV"
+
+      - name: Lintian
+        run: lintian -I --pedantic --fail-on error ./*.changes
+
+      - name: Autopkgtest against the installed package
+        run: autopkgtest ./python3-motion-oracle_*.deb "$SRCDIR/" -- null
+
+      - name: Upload the packages
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debian-packages
+          path: |
+            ./*.deb
+            ./*.dsc
+            ./*.changes
+            ./*.buildinfo
+            ./*.orig.tar.gz
+            ./*.debian.tar.*

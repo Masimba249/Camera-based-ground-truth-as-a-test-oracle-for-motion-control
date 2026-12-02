@@ -67,7 +67,7 @@ Pass flake8 with no extra flags. The settings live in `.flake8`, and anything
 passed on the command line makes your local result differ from CI.
 
 CI also runs the **acceptance gate**: the golden build must be ACCEPTED and every
-injected regression in `configs/regression_*.yaml` must be REJECTED. If your
+injected regression in `motion_oracle/configs/regression_*.yaml` must be REJECTED. If your
 change touches the oracle, metrics, statistics or simulator, check this locally:
 
 ```bash
