@@ -1,0 +1,39 @@
+# Overlay for the REAL rig: a Waveshare UGV Beast PT (tracked) under a ceiling
+# Raspberry Pi camera, over ROS 2.
+#
+#   ros2 launch motion_oracle_ros oracle.launch.py config:=beast_hardware.yaml \
+#       ground_plane:=<repo>/calibration/ground_plane.yaml
+#
+# Measure the two numbers marked MEASURE and put your values in. Everything
+# else can stay as it is.
+
+build_id: beast-hardware
+
+camera:
+  width: 1536
+  height: 864
+  rate_hz: 30.0
+  height_cm: 245.0       # MEASURE: floor to the camera lens
+  # Pipeline delay from exposure to the frame reaching the oracle. 35 ms is a
+  # typical Pi camera; measure it once you are running (docs/hardware.md).
+  latency_s: 0.035
+  timestamp_jitter_s: 0.003
+  pixel_noise_std: 0.0
+  dropout_rate: 0.0
+
+marker:
+  dictionary: DICT_4X4_50
+  marker_id: 7
+  size_cm: 10.0          # the BLACK SQUARE, not the printed sheet
+  height_cm: 27.0        # MEASURE: floor to the marker face (mast above the pan-tilt)
+  yaw_offset_deg: 0.0    # marker +x points the way the robot drives forward
+  offset_x_cm: 0.0       # marker centre vs the middle of the tracks
+  offset_y_cm: 0.0
+
+runner:
+  # The real robot cannot be teleported: between runs it drives back to its
+  # start, or you put it back by hand.
+  settle_time_s: 2.0
+  post_run_hold_s: 2.0
+  return_to_start: true
+  placement_tolerance_cm: 15.0

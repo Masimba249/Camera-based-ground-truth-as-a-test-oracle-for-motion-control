@@ -1,0 +1,51 @@
+# Overlay for the Gazebo rig (ros2_ws/src/motion_oracle_ros, gazebo.launch.py).
+#
+# The Gazebo world is GENERATED from this file - the overhead camera's pose,
+# field of view and resolution, and the marker's size and height on the UGV -
+# so the oracle's nominal ground plane describes the simulated camera exactly.
+# Edit the numbers here, not in the world.
+#
+# Gazebo's camera is an ideal pinhole with square pixels and a centred
+# principal point, so there is no lens distortion and fy == fx. The field of
+# view matches the default 1536x864 rig (fx = 1180) at a resolution an
+# integrated GPU can render at 30 Hz.
+#
+# The robot is the Waveshare UGV Beast PT (tracked), measured from its STEP
+# model - see ros2_ws/src/motion_oracle_ros/motion_oracle_ros/gazebo_world.py.
+build_id: gazebo
+odometry:
+  # The firmware's belief. A skid-steered tracked robot turns less than
+  # (v_r - v_l) / separation because its tracks scrub sideways, so the
+  # firmware is calibrated with an EFFECTIVE separation wider than the 143.9 mm
+  # between track centres. Calibrated in Gazebo by in-place rotation against
+  # ground truth (ugv_firmware_node docs). On the real Beast, calibrate it the
+  # same way with the camera oracle.
+  nominal_track_width_m: 0.1596         # calibrated: 309.4 deg odom vs 278.9 deg true at 0.1439
+camera:
+  width: 1280
+  height: 720
+  fx: 983.333
+  fy: 983.333
+  cx: 640.0
+  cy: 360.0
+  dist: [0.0, 0.0, 0.0, 0.0, 0.0]
+  rate_hz: 30.0
+  height_cm: 245.0
+  tilt_x_deg: 1.2                 # kept: the world mounts the camera with this tilt
+  tilt_y_deg: -0.8
+  yaw_deg: 0.0
+  origin_x_cm: 0.0
+  origin_y_cm: 0.0
+  latency_s: 0.0                  # frames are stamped with sim time at render
+  timestamp_jitter_s: 0.0
+  pixel_noise_std: 0.0            # Gazebo adds its own sensor noise
+  motion_blur: false
+  dropout_rate: 0.0
+marker:
+  dictionary: DICT_4X4_50
+  marker_id: 7
+  size_cm: 10.0                   # the black square; the plate adds a white border
+  height_cm: 27.0                 # on a mast, 1.8 cm above the Beast's pan-tilt camera
+  yaw_offset_deg: 0.0
+  offset_x_cm: 0.0
+  offset_y_cm: 0.0
