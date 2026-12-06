@@ -24,6 +24,17 @@ Everything runs today with no hardware. The simulator renders real ArUco markers
 into real images, so the vision code under test is the same code that will run on
 the Pi.
 
+## Demo
+
+[![The Waveshare UGV Beast driving in Gazebo while RViz shows its odometry, the camera oracle and the true path](docs/media/video_demo.gif)](docs/media/video_demo.webm)
+
+The Waveshare UGV Beast, driven from the keyboard in Gazebo (right), while RViz
+(left) draws three tracks of the same motion: **red** is the robot's own wheel
+odometry, **green** is the overhead-camera oracle and **blue** is Gazebo's
+ground truth. Shown at 2× speed; click it for the full 82-second recording
+([`video_demo.webm`](docs/media/video_demo.webm)). To run it yourself, see
+[Gazebo + RViz rig](#gazebo--rviz-rig-the-waveshare-ugv-beast).
+
 ---
 
 ## Results
