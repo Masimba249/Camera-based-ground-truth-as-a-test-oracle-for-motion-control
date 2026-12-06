@@ -35,6 +35,14 @@ ground truth. Shown at 2× speed; click it for the full 82-second recording
 ([`video_demo.webm`](docs/media/video_demo.webm)). To run it yourself, see
 [Gazebo + RViz rig](#gazebo--rviz-rig-the-waveshare-ugv-beast).
 
+### Demo 2
+
+[![A second keyboard-driven run of the Waveshare UGV Beast in Gazebo, with RViz showing odometry, the camera oracle and the true path](docs/media/video_demo_2.gif)](docs/media/video_demo_2.webm)
+
+A second keyboard-driven run on the same rig, with the same colours in RViz. Shown
+at 2× speed; click it for the full 44-second recording
+([`video_demo_2.webm`](docs/media/video_demo_2.webm)).
+
 ---
 
 ## Results
